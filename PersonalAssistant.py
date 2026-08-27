@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta
 import pickle
 
+
+# класи для роботи з полями контактів
 class Field:
     def __init__(self, value):
         self.value = value
@@ -27,6 +29,8 @@ class Birthday(Field):
     def __str__(self):
         return self.value.strftime("%d.%m.%Y")
 
+
+# клас та методи для роботи з контактами та адресною книгою
 class Record:
     def __init__(self, name):
         self.name = Name(name)
@@ -67,6 +71,8 @@ class Record:
 
         return f"Contact name: {self.name.value}, phones: {phones}"
 
+
+# клас та методи для адресної книги
 class AddressBook:
     def __init__(self):
         self.data = {}
@@ -111,6 +117,8 @@ class AddressBook:
 
         return "\n".join(str(record) for record in self.data.values())
 
+
+# декоратор для обробки помилок введення
 def input_error(func):
     def inner(*args, **kwargs):
         try:
@@ -124,10 +132,13 @@ def input_error(func):
 
     return inner
 
+
 def parse_input(user_input):
     cmd, *args = user_input.split()
     return cmd.lower(), args
 
+
+# функції для обробки команд користувача
 @input_error
 def add_contact(args, book):
     name, phone = args
@@ -208,6 +219,8 @@ def birthdays(args, book):
 
     return "\n".join(result)
 
+
+# збереження та завантаження даних адресної книги в файл
 def save_data(book, filename="addressbook.pkl"):
     with open(filename, "wb") as f:
         pickle.dump(book, f)
@@ -219,6 +232,8 @@ def load_data(filename="addressbook.pkl"):
     except FileNotFoundError:
         return AddressBook()
 
+
+# запуск асистента
 def main():
     book = load_data()
 
