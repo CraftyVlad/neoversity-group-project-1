@@ -92,8 +92,48 @@ class Record:
         phones = ", ".join(phone.value for phone in self.phones)
         emails_str = f", email: {self.emails.value}" if self.emails else ""
         birthday_str = f", birthday: {self.birthday}" if self.birthday else ""
-        if self.birthday:
-            return f"Contact name: {self.name.value}, phones: {phones}{emails_str}, birthday: {self.birthday}"
+        return f"Contact name: {self.name.value}, phones: {phones}{emails_str}, birthday: {self.birthday}"
+
+# класи та методи для роботи з нотатками
+class Note:
+    def __init__(self, title, content, tags=None):
+        self.title = title
+        self.content = content
+        self.tags = tags if tags else []
+
+    def __str__(self):
+        tags_str = f" [Tags: {', '.join(self.tags)}]" if self.tags else ""
+        return f"Title: {self.title}\nContent: {self.content}{tags_str}"
+
+class NoteBook:
+    def __init__(self):
+        self.notes = []
+
+    def add_note(self, note):
+        self.notes.append(note)
+
+    def search_notes(self, query):
+        query = query.lower()
+        results = []
+        for note in self.notes:
+            
+            if (query in note.title.lower() or 
+                query in note.content.lower() or 
+                any(query in tag.lower() for tag in note.tags)):
+                results.append(note)
+        return results
+
+    def search_by_tag(self, tag):
+            tag = tag.lower()
+            return [note for note in self.notes if any(tag in note_tag.lower() for note_tag in note.tags)]
+
+    def sort_by_tags(self):
+        return sorted(self.notes, key=lambda note: note.tags)
+
+    def __str__(self):
+        if not self.notes:
+            return "No notes found."
+        return "\n---\n".join(str(note) for note in self.notes)
 
 # клас та методи для адресної книги
 class AddressBook:
@@ -220,6 +260,56 @@ def change_email(args, book):
     return "Email changed."
 
 @input_error
+def add_note(args, notebook):
+    if len(args) < 2:
+        raise IndexError
+    title = args[0]
+    content = " ".join(args[1:])
+    notebook.add_note(Note(title, content))
+    return "Note added."
+
+@input_error
+def find_note(args, notebook):
+    query = args[0]
+    results = notebook.search_notes(query)
+    if not results:
+        return "No notes matching the query were found."
+    return "\n---\n".join(str(note) for note in results)
+
+@input_error
+def add_note(args, notebook):
+  if len(args) < 2:
+    raise IndexError
+  title = args[0]
+  content_words = []
+  tags = []
+  for word in args[1:]:
+    if word.startswith("#"):
+      tags.append(word[1:])
+    else:
+      content_words.append(word)
+  content = " ".join(content_words)
+  notebook.add_note(Note(title, content, tags))
+  return "Note added."
+
+
+@input_error
+def find_by_tag(args, notebook):
+  tag = args[0]
+  results = notebook.search_by_tag(tag)
+  if not results:
+    return f"No notes found with tag '#{tag}'."
+  return "\n---\n".join(str(note) for note in results)
+
+
+@input_error
+def sort_notes_by_tags(args, notebook):
+  sorted_notes = notebook.sort_by_tags()
+  if not sorted_notes:
+    return "No notes found."
+  return "\n---\n".join(str(note) for note in sorted_notes)
+
+@input_error
 def add_birthday(args, book):
     name, birthday = args
     record = book.find(name)
@@ -259,21 +349,30 @@ def birthdays(args, book):
 
 
 # збереження та завантаження даних адресної книги в файл
-def save_data(book, filename="addressbook.pkl"):
+def save_data(book, notebook, filename="addressbook.pkl", filename_notes="filename_notes.pkl"):
     with open(filename, "wb") as f:
         pickle.dump(book, f)
+    with open(filename_notes, "wb") as f:
+        pickle.dump(notebook, f)
 
-def load_data(filename="addressbook.pkl"):
+def load_data(filename="addressbook.pkl", filename_notes="filename_notes.pkl"):
     try:
         with open(filename, "rb") as f:
-            return pickle.load(f)
+            book = pickle.load(f)
     except FileNotFoundError:
-        return AddressBook()
+        book = AddressBook()
+
+    try:
+        with open(filename_notes, "rb") as f:
+            notebook = pickle.load(f)
+    except FileNotFoundError:
+        notebook = NoteBook()
+    return book, notebook
 
 
 # запуск асистента
 def main():
-    book = load_data()
+    book, notebook = load_data()
 
     print("Welcome to the assistant bot!")
 
@@ -286,7 +385,7 @@ def main():
         command, args = parse_input(user_input)
 
         if command in ["close", "exit"]:
-            save_data(book)
+            save_data(book, notebook)
             print("Good bye!")
             break
 
@@ -319,6 +418,21 @@ def main():
 
         elif command == "change-email":
             print(change_email(args, book))
+
+        elif command == "add-note":
+            print(add_note(args, notebook))
+
+        elif command == "find-note":
+            print(find_note(args, notebook))
+
+        elif command == "all-notes":
+            print(notebook)
+
+        elif command == "find-tag":
+            print(find_by_tag(args, notebook))
+
+        elif command == "sort-notes":
+            print(sort_notes_by_tags(args, notebook))
 
         else:
             print("Invalid command.")
