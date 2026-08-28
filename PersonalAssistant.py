@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 import pickle
+import re
 
 
 # класи для роботи з полями контактів
@@ -19,6 +20,12 @@ class Phone(Field):
             raise ValueError("Phone number must contain 10 digits.")
         super().__init__(value)
 
+class Email(Field):
+    def __init__(self, value):
+        if not re.match(r"[^@]+@[^@]+\.[^@]+", value):
+            raise ValueError("Invalid email format.")
+        super().__init__(value)
+
 class Birthday(Field):
     def __init__(self, value):
         try:
@@ -35,6 +42,7 @@ class Record:
     def __init__(self, name):
         self.name = Name(name)
         self.phones = []
+        self.emails = None
         self.birthday = None
 
     def add_phone(self, phone):
@@ -48,11 +56,28 @@ class Record:
         raise ValueError("Phone not found.")
 
     def edit_phone(self, old_phone, new_phone):
+        new_phone_obj = Phone(new_phone)  
         for item in self.phones:
             if item.value == old_phone:
-                item.value = Phone(new_phone).value
+                item.value = new_phone_obj.value
                 return
         raise ValueError("Phone not found.")
+
+    def add_email(self, email):
+        self.emails = Email(email)
+
+    def remove_email(self, email):
+        if self.emails and self.emails.value == email:
+            self.emails = None
+            return
+        raise ValueError("Email not found.")
+
+    def edit_email(self, old_email, new_email):
+        new_email_obj = Email(new_email)  
+        if self.emails and self.emails.value == old_email:
+            self.emails = new_email_obj
+            return
+        raise ValueError("Email not found.")
 
     def find_phone(self, phone):
         for item in self.phones:
@@ -65,12 +90,10 @@ class Record:
 
     def __str__(self):
         phones = ", ".join(phone.value for phone in self.phones)
-
+        emails_str = f", email: {self.emails.value}" if self.emails else ""
+        birthday_str = f", birthday: {self.birthday}" if self.birthday else ""
         if self.birthday:
-            return f"Contact name: {self.name.value}, phones: {phones}, birthday: {self.birthday}"
-
-        return f"Contact name: {self.name.value}, phones: {phones}"
-
+            return f"Contact name: {self.name.value}, phones: {phones}, emails: {emails}, birthday: {self.birthday}"
 
 # клас та методи для адресної книги
 class AddressBook:
@@ -179,15 +202,30 @@ def show_phone(args, book):
     return ", ".join(phone.value for phone in record.phones)
 
 @input_error
+def add_email(args, book):
+    name, email = args
+    record = book.find(name)
+    if record is None:
+        raise KeyError
+    record.add_email(email)
+    return "Email added."
+
+@input_error
+def change_email(args, book):
+    name, old_email, new_email = args
+    record = book.find(name)
+    if record is None:
+        raise KeyError
+    record.edit_email(old_email, new_email)
+    return "Email changed."
+
+@input_error
 def add_birthday(args, book):
     name, birthday = args
     record = book.find(name)
-
     if record is None:
         raise KeyError
-
     record.add_birthday(birthday)
-
     return "Birthday added."
 
 @input_error
@@ -275,6 +313,12 @@ def main():
 
         elif command == "birthdays":
             print(birthdays(args, book))
+
+        elif command == "add-email":
+            print(add_email(args, book))
+
+        elif command == "change-email":
+            print(change_email(args, book))
 
         else:
             print("Invalid command.")
