@@ -29,6 +29,10 @@ class Birthday(Field):
     def __str__(self):
         return self.value.strftime("%d.%m.%Y")
 
+class Note:
+    def __init__(self, text, tags=None):
+        self.text = text
+        self.tags = tags or []
 
 # клас та методи для роботи з контактами та адресною книгою
 class Record:
@@ -76,12 +80,16 @@ class Record:
 class AddressBook:
     def __init__(self):
         self.data = {}
+        self.notes = []
 
     def add_record(self, record):
         self.data[record.name.value] = record
 
     def find(self, name):
         return self.data.get(name)
+
+    def add_note(self, note):
+        self.notes.append(note)
 
     def delete(self, name):
         if name not in self.data:
@@ -219,6 +227,53 @@ def birthdays(args, book):
 
     return "\n".join(result)
 
+@input_error
+def add_note(args, book):
+    tags = [arg[1:] for arg in args if arg.startswith("#")]
+    text = " ".join(arg for arg in args if not arg.startswith("#"))
+
+    note = Note(text, tags)
+    book.add_note(note)
+
+    return "Note added."
+
+@input_error
+def show_notes(args, book):
+    if not book.notes:
+        return "No notes."
+
+    result = []
+
+    for index, note in enumerate(book.notes, start=1):
+        result.append(f"{index}. {note.text} | Tags: {', '.join(note.tags)}")
+
+    return "\n".join(result)
+
+@input_error
+def edit_note(args, book):
+    index = int(args[0]) - 1
+
+    if index < 0 or index >= len(book.notes):
+        raise IndexError
+
+    tags = [arg[1:] for arg in args[1:] if arg.startswith("#")]
+    text = " ".join(arg for arg in args[1:] if not arg.startswith("#"))
+
+    book.notes[index].text = text
+    book.notes[index].tags = tags
+
+    return "Note updated."
+
+@input_error
+def delete_note(args, book):
+    index = int(args[0]) - 1
+
+    if index < 0 or index >= len(book.notes):
+        raise IndexError
+
+    book.notes.pop(index)
+
+    return "Note deleted."
 
 # збереження та завантаження даних адресної книги в файл
 def save_data(book, filename="addressbook.pkl"):
@@ -275,6 +330,18 @@ def main():
 
         elif command == "birthdays":
             print(birthdays(args, book))
+
+        elif command == "add-note":
+            print(add_note(args, book))
+
+        elif command == "edit-note":
+            print(edit_note(args, book))
+
+        elif command == "delete-note":
+            print(delete_note(args, book))
+
+        elif command == "notes":
+            print(show_notes(args, book))
 
         else:
             print("Invalid command.")
