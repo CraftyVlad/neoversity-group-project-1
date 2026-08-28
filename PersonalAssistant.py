@@ -93,7 +93,7 @@ class Record:
         emails_str = f", email: {self.emails.value}" if self.emails else ""
         birthday_str = f", birthday: {self.birthday}" if self.birthday else ""
         if self.birthday:
-            return f"Contact name: {self.name.value}, phones: {phones}, emails: {emails}, birthday: {self.birthday}"
+            return f"Contact name: {self.name.value}, phones: {phones}{emails_str}, birthday: {self.birthday}"
 
 # клас та методи для адресної книги
 class AddressBook:
