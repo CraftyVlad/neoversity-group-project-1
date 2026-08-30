@@ -4,6 +4,7 @@
 
 --Команди:
 
+```
 add <name> <phone>
 find <name, phone, email or address>
 delete-contact <name>
@@ -30,3 +31,4 @@ edit-note <name> <note number> <new text> [#tag]
 delete-note <name> <note number>
 
 close або exit - вийти з програми
+```
