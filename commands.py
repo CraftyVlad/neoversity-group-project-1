@@ -1,6 +1,7 @@
 from address_book import AddressBook
 from models import Note, Record
 
+
 def input_error(required_args: int, usage: str, exact: bool = False):
     def decorator(func):
         def inner(*args, **kwargs):
@@ -20,11 +21,9 @@ def input_error(required_args: int, usage: str, exact: bool = False):
                 return f"Please use: {usage}"
 
         return inner
+
     return decorator
 
-def parse_input(user_input):
-    cmd, *args = user_input.split()
-    return cmd.lower(), args
 
 @input_error(2, "add <name> <phone>", exact=True)
 def add_contact(args: list[str], book: AddressBook) -> str:
@@ -40,6 +39,7 @@ def add_contact(args: list[str], book: AddressBook) -> str:
     record.add_phone(phone)
     return "Contact updated."
 
+
 @input_error(2, "change-name <old name> <new name>", exact=True)
 def change_contact_name(args: list[str], book: AddressBook) -> str:
     old_name, new_name = args
@@ -48,6 +48,7 @@ def change_contact_name(args: list[str], book: AddressBook) -> str:
 
     return "Contact updated."
 
+
 @input_error(3, "change-phone <name> <old phone> <new phone>", exact=True)
 def change_contact_phone(args: list[str], book: AddressBook) -> str:
     name, old_phone, new_phone = args
@@ -55,6 +56,7 @@ def change_contact_phone(args: list[str], book: AddressBook) -> str:
 
     record.edit_phone(old_phone, new_phone)
     return "Phone number changed."
+
 
 @input_error(2, "delete-phone <name> <phone>", exact=True)
 def delete_phone(args: list[str], book: AddressBook) -> str:
@@ -65,6 +67,7 @@ def delete_phone(args: list[str], book: AddressBook) -> str:
 
     return "Phone number deleted."
 
+
 @input_error(2, "delete-email <name> <email>", exact=True)
 def delete_email(args: list[str], book: AddressBook) -> str:
     name, email = args
@@ -74,6 +77,7 @@ def delete_email(args: list[str], book: AddressBook) -> str:
 
     return "Email deleted."
 
+
 @input_error(1, "delete-contact <name>", exact=True)
 def delete_contact(args: list[str], book: AddressBook) -> str:
     name = args[0]
@@ -81,6 +85,7 @@ def delete_contact(args: list[str], book: AddressBook) -> str:
     book.delete(name)
 
     return "Contact deleted."
+
 
 @input_error(1, "find <name, phone, email or address>", exact=False)
 def find_contact(args: list[str], book: AddressBook) -> str:
@@ -93,6 +98,7 @@ def find_contact(args: list[str], book: AddressBook) -> str:
 
     return "\n".join(str(record) for record in records)
 
+
 @input_error(2, "add-email <name> <email>", exact=True)
 def add_email(args: list[str], book: AddressBook) -> str:
     name, email = args
@@ -101,6 +107,7 @@ def add_email(args: list[str], book: AddressBook) -> str:
     record.add_email(email)
     return "Email added."
 
+
 @input_error(3, "change-email <name> <old email> <new email>", exact=True)
 def change_email(args: list[str], book: AddressBook) -> str:
     name, old_email, new_email = args
@@ -108,6 +115,7 @@ def change_email(args: list[str], book: AddressBook) -> str:
 
     record.edit_email(old_email, new_email)
     return "Email changed."
+
 
 @input_error(2, "add-address <name> <address>", exact=False)
 def add_address(args: list[str], book: AddressBook) -> str:
@@ -119,6 +127,7 @@ def add_address(args: list[str], book: AddressBook) -> str:
 
     return "Address added."
 
+
 @input_error(2, "change-address <name> <new address>", exact=False)
 def change_address(args: list[str], book: AddressBook) -> str:
     name = args[0]
@@ -129,6 +138,7 @@ def change_address(args: list[str], book: AddressBook) -> str:
 
     return "Address changed."
 
+
 @input_error(1, "delete-address <name>", exact=True)
 def delete_address(args: list[str], book: AddressBook) -> str:
     name = args[0]
@@ -137,6 +147,7 @@ def delete_address(args: list[str], book: AddressBook) -> str:
     record.delete_address()
     return "Address deleted."
 
+
 @input_error(2, "add-birthday <name> <DD.MM.YYYY>", exact=True)
 def add_birthday(args: list[str], book: AddressBook) -> str:
     name, birthday = args
@@ -144,6 +155,7 @@ def add_birthday(args: list[str], book: AddressBook) -> str:
 
     record.add_birthday(birthday)
     return "Birthday added."
+
 
 @input_error(2, "change-birthday <name> <DD.MM.YYYY>", exact=True)
 def change_birthday(args: list[str], book: AddressBook) -> str:
@@ -154,6 +166,7 @@ def change_birthday(args: list[str], book: AddressBook) -> str:
 
     return "Birthday changed."
 
+
 @input_error(1, "delete-birthday <name>", exact=True)
 def delete_birthday(args: list[str], book: AddressBook) -> str:
     name = args[0]
@@ -161,6 +174,7 @@ def delete_birthday(args: list[str], book: AddressBook) -> str:
 
     record.delete_birthday()
     return "Birthday deleted."
+
 
 @input_error(1, "show-birthdays <days>", exact=True)
 def show_birthdays(args: list[str], book: AddressBook) -> str:
@@ -177,11 +191,10 @@ def show_birthdays(args: list[str], book: AddressBook) -> str:
     result = []
 
     for item in upcoming:
-        result.append(
-            f"{item['name']}: {item['birthday']}"
-        )
+        result.append(f"{item['name']}: {item['birthday']}")
 
     return "\n".join(result)
+
 
 @input_error(2, "add-note <name> <note text> [#tag]", exact=False)
 def add_note(args: list[str], book: AddressBook) -> str:
@@ -204,6 +217,7 @@ def add_note(args: list[str], book: AddressBook) -> str:
 
     return "Note added."
 
+
 @input_error(1, "find-note <text or #tag>", exact=True)
 def find_note(args: list[str], book: AddressBook) -> str:
     query = args[0].lstrip("#")
@@ -220,6 +234,7 @@ def find_note(args: list[str], book: AddressBook) -> str:
         result.append(f"{name}: {note.text}{tags}")
 
     return "\n".join(result)
+
 
 @input_error(1, "filter-notes-by-tag <#tag>", exact=True)
 def filter_notes_by_tag(args: list[str], book: AddressBook) -> str:
@@ -241,6 +256,7 @@ def filter_notes_by_tag(args: list[str], book: AddressBook) -> str:
 
     return "\n".join(result)
 
+
 @input_error(0, "sort-notes-by-tag")
 def sort_notes_by_tag(args: list[str], book: AddressBook) -> str:
     notes = book.sort_notes_by_tag()
@@ -251,17 +267,12 @@ def sort_notes_by_tag(args: list[str], book: AddressBook) -> str:
     result = []
 
     for name, note in notes:
-        tags = (
-            f" | Tags: {', '.join(note.tags)}"
-            if note.tags
-            else ""
-        )
+        tags = f" | Tags: {', '.join(note.tags)}" if note.tags else ""
 
-        result.append(
-            f"{name}: {note.text}{tags}"
-        )
+        result.append(f"{name}: {note.text}{tags}")
 
     return "\n".join(result)
+
 
 @input_error(3, "edit-note <name> <note number> <new text> [#tag]", exact=False)
 def edit_note(args: list[str], book: AddressBook) -> str:
@@ -284,6 +295,7 @@ def edit_note(args: list[str], book: AddressBook) -> str:
     record.edit_note(index, text, tags)
 
     return "Note updated."
+
 
 @input_error(2, "delete-note <name> <note number>", exact=True)
 def delete_note(args: list[str], book: AddressBook) -> str:

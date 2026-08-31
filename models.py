@@ -1,6 +1,7 @@
 from datetime import datetime
 import re
 
+
 class Field:
     def __init__(self, value: str) -> None:
         self.value = value
@@ -8,8 +9,10 @@ class Field:
     def __str__(self) -> str:
         return str(self.value)
 
+
 class Name(Field):
     pass
+
 
 class Phone(Field):
     def __init__(self, value: str) -> None:
@@ -18,6 +21,7 @@ class Phone(Field):
 
         super().__init__(value)
 
+
 class Email(Field):
     def __init__(self, value: str) -> None:
         if not re.match(r"[^@]+@[^@]+\.[^@]+", value):
@@ -25,30 +29,24 @@ class Email(Field):
 
         super().__init__(value)
 
+
 class Birthday(Field):
     def __init__(self, value: str) -> None:
         try:
-            self.value = datetime.strptime(
-                value,
-                "%d.%m.%Y"
-            ).date()
+            self.value = datetime.strptime(value, "%d.%m.%Y").date()
         except ValueError:
-            raise ValueError(
-                "Invalid date format. Use DD.MM.YYYY"
-            )
+            raise ValueError("Invalid date format. Use DD.MM.YYYY")
 
     def __str__(self) -> str:
         return self.value.strftime("%d.%m.%Y")
 
+
 class Address(Field):
     pass
 
+
 class Note:
-    def __init__(
-        self,
-        text: str,
-        tags: list[str] | None = None
-    ) -> None:
+    def __init__(self, text: str, tags: list[str] | None = None) -> None:
         self.text = text
         self.tags = tags or []
 
@@ -93,11 +91,7 @@ class Record:
 
         raise ValueError("Email not found.")
 
-    def edit_email(
-        self,
-        old_email: str,
-        new_email: str
-    ) -> None:
+    def edit_email(self, old_email: str, new_email: str) -> None:
         new_email_obj = Email(new_email)
 
         if self.email and self.email.value == old_email:
@@ -131,10 +125,7 @@ class Record:
             raise ValueError("Note not found.")
 
     def edit_note(
-        self,
-        index: int,
-        new_text: str,
-        new_tags: list[str] | None = None
+        self, index: int, new_text: str, new_tags: list[str] | None = None
     ) -> None:
         if 0 <= index < len(self.notes):
             self.notes[index].text = new_text
@@ -160,23 +151,11 @@ class Record:
     def __str__(self) -> str:
         phones = ", ".join(phone.value for phone in self.phones)
 
-        email_str = (
-            f", email: {self.email.value}"
-            if self.email
-            else ""
-        )
+        email_str = f", email: {self.email.value}" if self.email else ""
 
-        birthday_str = (
-            f", birthday: {self.birthday}"
-            if self.birthday
-            else ""
-        )
+        birthday_str = f", birthday: {self.birthday}" if self.birthday else ""
 
-        address_str = (
-            f", address: {self.address.value}"
-            if self.address
-            else ""
-        )
+        address_str = f", address: {self.address.value}" if self.address else ""
 
         notes_str = ""
 
@@ -184,15 +163,9 @@ class Record:
             notes = []
 
             for index, note in enumerate(self.notes, 1):
-                tags = (
-                    f" | Tags: {', '.join(note.tags)}"
-                    if note.tags
-                    else ""
-                )
+                tags = f" | Tags: {', '.join(note.tags)}" if note.tags else ""
 
-                notes.append(
-                    f"{index}. {note.text}{tags}"
-                )
+                notes.append(f"{index}. {note.text}{tags}")
 
             notes_str = ", notes: " + "; ".join(notes)
 
